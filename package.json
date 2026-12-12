@@ -1,0 +1,96 @@
+{
+  "name": "desktop-workbench",
+  "version": "0.1.0",
+  "description": "个人复利工作台 — 任务、时间、复盘、产出连成闭环的本地优先桌面应用",
+  "main": "./out/main/index.js",
+  "author": "KYY",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "dist": "npm run typecheck && electron-vite build && electron-builder --win",
+    "rebuild:sqlite": "cd node_modules/better-sqlite3 && prebuild-install --runtime=electron --target=33.4.11 --arch=x64 --platform=win32"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "better-sqlite3": "^11.5.0",
+    "dayjs": "^1.11.13",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "^5.59.16",
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^20.16.11",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "postcss": "^8.4.47",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "zustand": "^4.5.5"
+  },
+  "build": {
+    "appId": "com.kyy.desktop-workbench",
+    "productName": "个人复利工作台",
+    "npmRebuild": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "resources/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/fonts",
+        "to": "fonts"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.png",
+      "artifactName": "desktop-workbench-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "desktop-workbench-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "个人复利工作台"
+    }
+  }
+}

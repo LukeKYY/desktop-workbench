@@ -1,0 +1,17 @@
+Noto Sans SC（导出子集）
+========================
+
+来源：本机安装的 Noto Sans SC 可变字体（NotoSansSC-VF.ttf），
+用 fontTools 固定字重 400 后，按 GB2312 汉字（6763 字）+ ASCII +
+中文标点与常用符号（约 7000 个字符）取子集，并转为 woff2。
+
+用途：仅用于应用内「导出」功能的 HTML 模板（PNG / PDF），
+作为 `WorkbenchExport` 字体族的本地资源，不参与界面渲染。
+
+版权：© 2014-2021 Adobe (http://www.adobe.com/)，
+      with Reserved Font Name 'Source'.
+
+许可：SIL Open Font License, Version 1.1。
+      完整许可文本见 http://scripts.sil.org/OFL
+
+说明：若要把本应用分发给他人，请随附 SIL OFL 1.1 的完整副本。

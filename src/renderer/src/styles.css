@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf9f6;
+  --bg2: #f2efe8;
+  --ink: #17181a;
+  --muted: #6c6b66;
+  --rule: #e1ddd4;
+  --accent: #0b6b57;
+  --accent2: #b45309;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Source Han Sans SC', 'Noto Sans SC', sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d9d5cb;
+  border-radius: 6px;
+  border: 3px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c6c1b5;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 无边框窗口的可拖拽区域 */
+.drag {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* 表单控件显式退出拖拽区域：个别窗口形态下拖拽区会吞掉点击，
+   导致输入框点不进、也打不了字 */
+input,
+textarea,
+select,
+button {
+  -webkit-app-region: no-drag;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus {
+  outline: none;
+}
