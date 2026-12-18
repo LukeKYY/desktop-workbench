@@ -1,6 +1,6 @@
 {
   "name": "desktop-workbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "个人复利工作台 — 任务、时间、复盘、产出连成闭环的本地优先桌面应用",
   "main": "./out/main/index.js",
   "author": "KYY",
@@ -12,6 +12,7 @@
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
     "dist": "npm run typecheck && electron-vite build && electron-builder --win",
+    "release": "npm run typecheck && electron-vite build && electron-builder --win --publish always",
     "rebuild:sqlite": "cd node_modules/better-sqlite3 && prebuild-install --runtime=electron --target=33.4.11 --arch=x64 --platform=win32"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@lezer/highlight": "^1.2.5",
     "better-sqlite3": "^11.5.0",
     "dayjs": "^1.11.13",
+    "electron-updater": "^6.8.11",
     "zod": "^3.23.8"
   },
   "devDependencies": {
@@ -84,6 +86,13 @@
     "portable": {
       "artifactName": "desktop-workbench-${version}-portable.${ext}"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "LukeKYY",
+        "repo": "desktop-workbench"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "perMachine": false,

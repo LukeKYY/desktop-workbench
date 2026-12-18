@@ -307,3 +307,28 @@ export interface ExportDirInfo {
   /** 是否由用户自定义过。 */
   custom: boolean
 }
+
+/* ------------------------------------------------------------------ *
+ * 自动更新
+ * ------------------------------------------------------------------ */
+
+export type UpdaterPhase =
+  | 'idle'
+  | 'disabled'
+  | 'checking'
+  | 'available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+
+export interface UpdaterState {
+  phase: UpdaterPhase
+  /** 当前运行版本。 */
+  currentVersion: string
+  /** 可下载的新版本号，没有则为 null。 */
+  version: string | null
+  /** 下载进度百分比，未下载时为 null。 */
+  percent: number | null
+  /** 失败原因或不可用原因。 */
+  message: string | null
+}

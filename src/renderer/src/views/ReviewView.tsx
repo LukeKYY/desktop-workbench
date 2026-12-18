@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import type { Energy, Mood } from '@shared/types'
 import { ENERGY_LABEL, MOODS, MOOD_LABEL } from '@shared/types'
@@ -68,10 +68,18 @@ export function ReviewView(): JSX.Element {
    */
   const syncedKey = useRef<string | null>(null)
   const syncKey = data ? `${data.date}|${data.review?.updatedAt ?? 'new'}` : null
+  const formDate = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!data || !syncKey || syncedKey.current === syncKey) return
+    if (!data || !syncKey) return
+
+    const dateChanged = formDate.current !== data.date
+    // 正在输入时，后台刷新回来的旧数据不能覆盖草稿；只有换了一天或已保存时才接受服务端值
+    if (!dateChanged && dirty) return
+    if (!dateChanged && syncedKey.current === syncKey) return
+
     syncedKey.current = syncKey
+    formDate.current = data.date
 
     setForm({
       done: data.review?.done ?? data.autoDone,
@@ -82,20 +90,55 @@ export function ReviewView(): JSX.Element {
       mood: data.review?.mood ?? null
     })
     setDirty(false)
-  }, [data, syncKey])
+  }, [data, syncKey, dirty])
 
   const update = <K extends keyof ReviewForm>(key: K, value: ReviewForm[K]): void => {
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev))
     setDirty(true)
   }
 
-  const handleSave = (): void => {
+  const handleSave = useCallback((): void => {
     if (!form || !data) return
     save.mutate(
       { date: data.date, ...form },
       { onSuccess: () => setDirty(false) }
     )
-  }
+  }, [form, data, save])
+
+  const saveMutate = save.mutate
+  const latest = useRef<{ date: string; form: ReviewForm } | null>(null)
+  latest.current = data && form ? { date: data.date, form } : null
+  const dirtyRef = useRef(dirty)
+  dirtyRef.current = dirty
+
+  // 停手 900ms 自动落库：复盘每天都要写，不能依赖「记得点保存」
+  useEffect(() => {
+    if (!dirty || !form || !data) return
+    const timer = setTimeout(() => {
+      saveMutate({ date: data.date, ...form }, { onSuccess: () => setDirty(false) })
+    }, 900)
+    return () => clearTimeout(timer)
+  }, [dirty, form, data, saveMutate])
+
+  // 切换视图会卸载本组件，卸载前把还没落库的草稿补存一次
+  useEffect(() => {
+    return () => {
+      const pending = latest.current
+      if (dirtyRef.current && pending) saveMutate({ date: pending.date, ...pending.form })
+    }
+  }, [saveMutate])
+
+  // 保留 Ctrl+S：想立刻落库时不必等自动保存
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        handleSave()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleSave])
 
   if (error) {
     return <p className="py-6 text-[13px] text-warn">{errorMessage(error)}</p>
@@ -208,7 +251,7 @@ export function ReviewView(): JSX.Element {
           {save.isPending
             ? '保存中…'
             : dirty
-              ? '有未保存的修改'
+              ? '有未保存的修改，停手后自动保存'
               : data.review
                 ? `已于 ${dayjs(data.review.updatedAt).format('HH:mm')} 保存`
                 : '今天还没有写'}

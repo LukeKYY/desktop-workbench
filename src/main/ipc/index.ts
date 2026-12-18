@@ -30,6 +30,7 @@ import {
   taskQuerySchema,
   updatePayloadSchema
 } from './schemas'
+import * as updater from '../updater'
 
 /** 服务层主动抛出的、可以原样展示给用户的业务错误前缀。 */
 const EXPOSABLE_PREFIXES = [
@@ -39,7 +40,8 @@ const EXPOSABLE_PREFIXES = [
   '笔记标题不能为空',
   '同名笔记已存在',
   '周报周期格式',
-  '今日三件已满'
+  '今日三件已满',
+  '任务标题不能为空'
 ]
 
 /**
@@ -179,4 +181,9 @@ export function registerIpcHandlers(): void {
   })
   ipcMain.on(IPC.window.close, () => getMainWindow()?.close())
   ipcMain.on(IPC.window.hideCapture, () => hideCaptureWindow())
+
+  // 自动更新：检查是异步动作，安装是单向指令
+  handle(IPC.updater.state, () => updater.getUpdaterState())
+  handle(IPC.updater.check, () => updater.checkForUpdates())
+  ipcMain.on(IPC.updater.install, () => updater.installUpdate())
 }

@@ -7,6 +7,7 @@ import { importLegacyData, resolvePortableDataDir } from './portable'
 import { startSchedulers, stopSchedulers } from './scheduler'
 import { registerGlobalShortcuts, unregisterGlobalShortcuts } from './shortcuts'
 import { createTray, destroyTray } from './tray'
+import { initUpdater } from './updater'
 import { createMainWindow, showMainWindow, toggleCaptureWindow } from './window'
 
 // Windows 通知与任务栏归组需要固定的 AppUserModelId
@@ -65,6 +66,7 @@ if (!app.requestSingleInstanceLock()) {
       createTray()
       registerGlobalShortcuts(() => toggleCaptureWindow())
       startSchedulers()
+      initUpdater()
 
       app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

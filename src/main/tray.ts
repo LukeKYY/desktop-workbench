@@ -1,5 +1,6 @@
 import { Menu, Tray, app, nativeImage } from 'electron'
 import { join } from 'node:path'
+import { checkForUpdates } from './updater'
 import { showMainWindow, toggleCaptureWindow } from './window'
 
 let tray: Tray | null = null
@@ -35,6 +36,7 @@ export function createTray(): void {
     { label: '打开收件箱', click: () => showMainWindow('inbox') },
     { label: '快速捕获', accelerator: 'Ctrl+Shift+Space', click: () => toggleCaptureWindow() },
     { type: 'separator' },
+    { label: '检查更新', click: () => void checkForUpdates() },
     { label: '退出', click: () => app.quit() }
   ])
 

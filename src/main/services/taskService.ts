@@ -161,12 +161,15 @@ export function createTask(input: TaskCreateInput): Task {
 
   if (status === 'today') assertTodayCapacity()
 
+  // 直接建成已完成的任务也要写完成时间，否则日报/周报按 completed_at 取不到它
+  const completedAt = status === 'done' ? now : null
+
   const insert = db.transaction(() => {
     db.prepare(
       `INSERT INTO tasks
          (id, title, note, status, priority, estimate_min, due_date, parent_id,
           sort_order, created_at, updated_at, completed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, NULL)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)`
     ).run(
       id,
       input.title.trim(),
@@ -177,7 +180,8 @@ export function createTask(input: TaskCreateInput): Task {
       input.dueDate ?? null,
       nextSortOrder(status),
       now,
-      now
+      now,
+      completedAt
     )
     replaceTags(id, input.tags ?? [])
   })
@@ -198,8 +202,11 @@ export function updateTask(id: string, patch: TaskPatch): Task {
   const params: Array<string | number | null> = []
 
   if (patch.title !== undefined) {
+    // trim 之后再判空：否则一个空格就能把标题改成空串，列表里出现无标题行
+    const title = patch.title.trim()
+    if (!title) throw new Error('任务标题不能为空')
     sets.push('title = ?')
-    params.push(patch.title.trim())
+    params.push(title)
   }
   if (patch.note !== undefined) {
     sets.push('note = ?')

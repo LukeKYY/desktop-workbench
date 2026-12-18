@@ -32,6 +32,13 @@ export function resolvePortableDataDir(): string | null {
   return portableDataDir
 }
 
+/** 是否跑在便携形态下（单文件便携版或带 portable.txt 标记的目录版）。 */
+export function isPortableRun(): boolean {
+  const envDir = process.env['PORTABLE_EXECUTABLE_DIR']
+  if (envDir && envDir.length > 0) return true
+  return hasMarker(dirname(app.getPath('exe')))
+}
+
 export function getPortableDataDir(): string | null {
   return portableDataDir
 }

@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { WorkbenchApi } from '@shared/ipc'
-import type { NavTarget } from '@shared/types'
+import type { NavTarget, UpdaterState } from '@shared/types'
 
 /**
  * 只暴露一个语义化对象，不暴露 ipcRenderer 本身。
@@ -60,6 +60,19 @@ const api: WorkbenchApi = {
       ipcRenderer.on(IPC.app.navigate, handler)
       return () => {
         ipcRenderer.removeListener(IPC.app.navigate, handler)
+      }
+    }
+  },
+  updater: {
+    state: () => ipcRenderer.invoke(IPC.updater.state),
+    check: () => ipcRenderer.invoke(IPC.updater.check),
+    install: () => ipcRenderer.send(IPC.updater.install),
+    onState: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, state: UpdaterState): void =>
+        listener(state)
+      ipcRenderer.on(IPC.updater.state, handler)
+      return () => {
+        ipcRenderer.removeListener(IPC.updater.state, handler)
       }
     }
   }

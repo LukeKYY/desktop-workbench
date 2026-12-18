@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ipc } from '../lib/ipc'
+import { UpdateChip } from './UpdateChip'
 
 function WindowButton({
   onClick,
@@ -37,6 +38,7 @@ export function TitleBar(): JSX.Element {
       </div>
 
       <div className="no-drag flex h-full items-stretch">
+        <UpdateChip />
         <WindowButton onClick={() => ipc.window.minimize()} label="最小化">
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
             <rect x="0" y="4.5" width="10" height="1" fill="currentColor" />

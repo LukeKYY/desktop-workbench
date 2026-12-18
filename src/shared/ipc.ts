@@ -23,6 +23,7 @@ import type {
   TaskPatch,
   TaskQuery,
   TaskStatus,
+  UpdaterState,
   WeeklyReport
 } from './types'
 
@@ -78,6 +79,11 @@ export const IPC = {
   },
   app: {
     navigate: 'app:navigate'
+  },
+  updater: {
+    state: 'updater:state',
+    check: 'updater:check',
+    install: 'updater:install'
   }
 } as const
 
@@ -142,5 +148,15 @@ export interface WorkbenchApi {
   app: {
     /** 订阅主进程发来的视图切换指令，返回取消订阅函数。 */
     onNavigate: (listener: (target: NavTarget) => void) => () => void
+  }
+  updater: {
+    /** 当前更新状态；启动时先取一次，再用 onState 订阅变化。 */
+    state: () => Promise<UpdaterState>
+    /** 主动检查更新（托盘菜单与界面按钮共用）。 */
+    check: () => Promise<UpdaterState>
+    /** 下载完成后重启并安装。 */
+    install: () => void
+    /** 订阅更新状态变化，返回取消订阅函数。 */
+    onState: (listener: (state: UpdaterState) => void) => () => void
   }
 }
